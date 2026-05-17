@@ -1,0 +1,38 @@
+VISUAL STUDIO - BUILD AND RUN (simple steps)
+============================================
+
+STEP 1 - OPEN
+  File -> Open -> Folder
+  Choose: d:\compiler
+
+STEP 2 - WAIT
+  Wait until bottom says "CMake generation finished" (may take 1-2 min first time)
+
+STEP 3 - PICK STARTUP
+  Top toolbar, green play dropdown:
+  Select "mcompiler.exe" or "Run sample1 (--all)"
+
+STEP 4 - BUILD
+  Menu: Build -> Build All
+  (or press Ctrl+Shift+B)
+  Wait for "Build succeeded" in Output window
+
+STEP 5 - RUN
+  Press F5   (run with debug)
+  OR Ctrl+F5 (run without debug - window stays open better)
+
+You should see tokens, AST, and three-address code.
+
+
+EASIER WAY (after Step 4 build once)
+  Double-click:  RUN.bat  in d:\compiler folder
+
+
+IF BUILD FAILS
+  Top toolbar: make sure it says "x64-Debug" not "x86"
+  Menu: Project -> CMake Settings -> ensure "Desktop development with C++" is installed
+
+
+TERMINAL TEST (optional)
+  cd d:\compiler
+  out\build\x64-Debug\mcompiler.exe examples\valid\sample1.min --all

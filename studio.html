@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Compiler Studio</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:#070b12;color:#e8eef7;min-height:100vh;padding:24px}
+    .wrap{max-width:960px;margin:0 auto}
+    h1{font-size:1.6rem;background:linear-gradient(90deg,#58a6ff,#a371f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sub{color:#6e7d96;margin:8px 0 16px;font-size:.9rem}
+    textarea{width:100%;height:260px;background:#0a0e14;border:1px solid #243049;border-radius:12px;color:#79c0ff;font-family:Consolas,monospace;font-size:14px;padding:16px;resize:vertical}
+    .samples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .samples button{padding:8px 14px;border-radius:8px;border:1px solid #30363d;background:#161b22;color:#8b9cb8;cursor:pointer;font-size:.8rem}
+    .samples button:hover{border-color:#58a6ff;color:#58a6ff}
+    .row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+    .primary{padding:12px 22px;border:none;border-radius:8px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#238636,#2ea043);color:#fff}
+    .secondary{padding:12px 22px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#58a6ff;cursor:pointer;font-weight:600}
+    code{color:#79c0ff}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Mini Compiler Studio</h1>
+    <p class="sub">Type code → download → run COMPILE.bat → view HTML report in browser</p>
+    <p class="sub" style="font-size:.8rem">Samples for demo:</p>
+    <div class="samples">
+      <button type="button" onclick="load('valid')">Valid program</button>
+      <button type="button" onclick="load('while')">While loop</button>
+      <button type="button" onclick="load('type')">Type error</button>
+      <button type="button" onclick="load('syntax')">Syntax error</button>
+      <button type="button" onclick="load('undeclared')">Undeclared var</button>
+    </div>
+    <textarea id="code" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="primary" onclick="saveFile()">1. Download user_input.min</button>
+      <button class="secondary" onclick="load('valid')">Reset sample</button>
+    </div>
+    <p class="sub"><strong>2.</strong> Save file to <code>D:\compiler\</code><br>
+    <strong>3.</strong> Double-click <code>COMPILE.bat</code><br>
+    Or: <code>mcompiler.exe --studio</code> (console input)</p>
+  </div>
+  <script>
+    const samples = {
+      valid: `int x;\nint y;\nx = 10;\ny = x + 5;\nif (x > 0) {\n    y = y * 2;\n}\nprint(y);`,
+      while: `int n;\nint i;\nn = 0;\ni = 0;\nwhile (i < 3) {\n    n = n + 1;\n    i = i + 1;\n}\nprint(n);`,
+      type: `int x;\nbool b;\nx = true;\nb = 5;`,
+      syntax: `int x\nx = ;`,
+      undeclared: `int a;\na = b + 1;`
+    };
+    function load(k) { document.getElementById('code').value = samples[k] || ''; localStorage.setItem('mini_compiler_code', document.getElementById('code').value); }
+    function saveFile() {
+      const blob = new Blob([document.getElementById('code').value], {type:'text/plain'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'user_input.min';
+      a.click();
+    }
+    const saved = localStorage.getItem('mini_compiler_code');
+    document.getElementById('code').value = saved || samples.valid;
+    document.getElementById('code').addEventListener('input', e => localStorage.setItem('mini_compiler_code', e.target.value));
+  </script>
+</body>
+</html>

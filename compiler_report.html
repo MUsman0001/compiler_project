@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mini Compiler Studio — user_input.min</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#070b12;color:#e8eef7;min-height:100vh}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+.hero{background:linear-gradient(135deg,#0d1b2e 0%,#162447 50%,#1a0a2e 100%);border:1px solid #2a3f6b;border-radius:16px;padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;top:-50%;right:-20%;width:400px;height:400px;background:radial-gradient(circle,rgba(88,166,255,.15),transparent 70%);pointer-events:none}
+.hero h1{font-size:1.75rem;font-weight:700;background:linear-gradient(90deg,#58a6ff,#a371f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.hero p{color:#8b9cb8;font-size:.9rem}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;border:1px solid}
+.badge.ok{background:rgba(63,185,80,.15);border-color:#3fb950;color:#3fb950}
+.badge.fail{background:rgba(248,81,73,.15);border-color:#f85149;color:#f85149}
+.badge.tech{background:rgba(88,166,255,.12);border-color:#58a6ff;color:#58a6ff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:#0f1623;border:1px solid #243049;border-radius:12px;padding:16px;text-align:center}
+.stat .num{font-size:1.6rem;font-weight:700;color:#58a6ff}
+.stat .lbl{font-size:.72rem;color:#6e7d96;text-transform:uppercase;margin-top:4px}
+.pipeline{display:flex;flex-wrap:wrap;gap:0;margin-bottom:24px;align-items:stretch}
+.phase{flex:1;min-width:160px;background:#0f1623;border:1px solid #243049;padding:16px;position:relative}
+.phase:first-child{border-radius:12px 0 0 12px}.phase:last-child{border-radius:0 12px 12px 0}
+.phase .icon{font-size:1.4rem;margin-bottom:6px}
+.phase.success .icon{color:#3fb950}.phase.error .icon{color:#f85149}
+.phase h3{font-size:.85rem;margin-bottom:2px}.phase .sub{font-size:.7rem;color:#6e7d96;margin-bottom:8px}
+.phase .ms{font-size:.68rem;color:#58a6ff;font-family:monospace}
+.phase .det{font-size:.72rem;color:#8b9cb8;margin-top:6px}
+.tabs{display:flex;gap:4px;margin-bottom:0;flex-wrap:wrap}
+.tab{padding:10px 18px;background:#0f1623;border:1px solid #243049;border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:.82rem;color:#8b9cb8;transition:.2s}
+.tab:hover,.tab.active{background:#162033;color:#58a6ff;border-color:#3d5a8a}
+.panel{display:none;background:#0f1623;border:1px solid #243049;border-radius:0 12px 12px 12px;padding:20px;margin-bottom:24px;min-height:200px}
+.panel.active{display:block}
+.src-wrap{font-family:Consolas,monospace;font-size:13px;background:#0a0e14;border-radius:8px;overflow:auto;max-height:400px}
+.src-line{display:flex;padding:2px 0}.src-line.err-line{background:rgba(248,81,73,.12)}
+.ln{color:#484f58;min-width:40px;text-align:right;padding:0 12px;user-select:none;border-right:1px solid #21262d}
+.lc{padding:0 12px;flex:1;white-space:pre}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #243049;padding:10px 12px;text-align:left}
+th{background:#162033;color:#58a6ff;font-size:.75rem;text-transform:uppercase}
+tr:nth-child(even){background:#0a0e14}
+.tok-kind{color:#f778ba;font-weight:600;font-family:monospace}
+.tok-lex{color:#3fb950;font-family:monospace}
+.ast-tree{list-style:none;padding-left:0}
+.ast-children{margin-left:20px;padding-left:12px;border-left:2px solid #243049}
+.ast-label{display:inline-block;padding:5px 12px;border-radius:6px;background:#162033;border:1px solid #2a3f5f;font-size:.82rem;margin:3px 0}
+.ast-label.root{border-color:#58a6ff;background:rgba(88,166,255,.1)}
+.ast-label.stmt{border-color:#3fb950}.ast-label.expr{border-color:#d29922}
+.ast-label.decl{border-color:#f778ba}
+.ast-val{color:#79c0ff;font-weight:600}.type-tag{color:#6e7d96;font-size:.75rem}
+pre.ir{font-family:Consolas,monospace;font-size:13px;line-height:1.6;color:#79c0ff;background:#0a0e14;padding:16px;border-radius:8px;overflow:auto}
+.err-card{background:rgba(248,81,73,.08);border:1px solid #f85149;border-radius:8px;padding:12px 16px;margin:8px 0}
+.log{font-family:monospace;font-size:12px;color:#8b9cb8;line-height:1.8}
+.log .ok{color:#3fb950}.log .err{color:#f85149}
+.footer{text-align:center;color:#484f58;font-size:.75rem;margin-top:32px;padding:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;padding:12px;background:#0a0e14;border-radius:8px;border:1px solid #243049}
+.chip{padding:4px 10px;border-radius:6px;background:#21262d;border:1px solid #30363d;font-size:12px}
+.chip-kind{color:#f778ba;font-weight:600;margin-right:4px}
+.chip-lex{color:#3fb950;font-family:monospace}
+.mermaid-wrap{background:#0a0e14;border-radius:8px;padding:16px;overflow:auto;border:1px solid #243049;margin-top:12px;min-height:120px}
+.mermaid-wrap .mermaid{display:flex;justify-content:center}
+.mermaid svg{max-width:100%}
+.grammar-pre{font-family:Consolas,monospace;font-size:12px;color:#8b9cb8;white-space:pre-wrap;margin:0}
+.derivation{font-family:monospace;font-size:12px;color:#6e7d96;line-height:1.9}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script></head><body><div class="wrap"><div class="hero"><h1>AST-Based Mini Compiler Studio</h1><p>Lexical Analysis &rarr; LL(1) Parsing &rarr; AST Construction &rarr; Type Checking &rarr; IR Generation</p><div class="badges"><span class="badge tech">C++17</span><span class="badge tech">Symbol Table</span><span class="badge tech">Three-Address Code</span><span class="badge ok">Compilation Successful</span></div></div><div class="stats"><div class="stat"><div class="num">33</div><div class="lbl">Tokens</div></div><div class="stat"><div class="num">2</div><div class="lbl">Declarations</div></div><div class="stat"><div class="num">4</div><div class="lbl">Statements</div></div><div class="stat"><div class="num">17</div><div class="lbl">IR Instructions</div></div><div class="stat"><div class="num">5</div><div class="lbl">Pipeline Phases</div></div><div class="stat"><div class="num">0</div><div class="lbl">Diagnostics</div></div></div><h2 style="font-size:1rem;color:#8b9cb8;margin-bottom:12px">Compilation Pipeline</h2><div class="pipeline"><div class="phase success"><div class="icon">&#10003;</div><h3>Lexical Analysis</h3><div class="sub">Scanner / Tokenizer / DFA</div><div class="ms">0.24 ms</div><div class="det">33 tokens generated</div></div><div class="phase success"><div class="icon">&#10003;</div><h3>Syntax Analysis</h3><div class="sub">LL(1) Predictive Parser + AST</div><div class="ms">0.20 ms</div><div class="det">AST constructed successfully</div></div><div class="phase success"><div class="icon">&#10003;</div><h3>Semantic Analysis</h3><div class="sub">Symbol Table + Type Checker</div><div class="ms">0.09 ms</div><div class="det">All types resolved — no semantic violations</div></div><div class="phase success"><div class="icon">&#10003;</div><h3>IR Generation</h3><div class="sub">Three-Address Code (TAC)</div><div class="ms">0.86 ms</div><div class="det">17 intermediate instructions emitted</div></div><div class="phase success"><div class="icon">&#10003;</div><h3>Compilation Complete</h3><div class="sub">Front-end + Middle-end pipeline</div><div class="ms">1.39 ms</div><div class="det">Ready for optimization / code generation phase</div></div></div><h2 style="font-size:1rem;color:#8b9cb8;margin-bottom:8px">Token Stream Preview</h2><div class="chips"><span class="chip"><span class="chip-kind">BOOL</span><span class="chip-lex">bool</span></span><span class="chip"><span class="chip-kind">ID</span><span class="chip-lex">flag</span></span><span class="chip"><span class="chip-kind">;</span><span class="chip-lex">;</span></span><span class="chip"><span class="chip-kind">INT</span><span class="chip-lex">int</span></span><span class="chip"><span class="chip-kind">ID</span><span class="chip-lex">n</span></span><span class="chip"><span class="chip-kind">;</span><span class="chip-lex">;</span></span><span class="chip"><span class="chip-kind">ID</span><span class="chip-lex">flag</span></span><span class="chip"><span class="chip-kind">=</span><span class="chip-lex">=</span></span><span class="chip"><span class="chip-kind">TRUE</span><span class="chip-lex">true</span></span><span class="chip"><span class="chip-kind">;</span><span class="chip-lex">;</span></span><span class="chip"><span class="chip-kind">ID</span><span class="chip-lex">n</span></span><span class="chip"><span class="chip-kind">=</span><span class="chip-lex">=</span></span><span class="chip"><span class="chip-kind">INT_LIT</span><span class="chip-lex">0</span></span><span class="chip"><span class="chip-kind">;</span><span class="chip-lex">;</span></span><span class="chip"><span class="chip-kind">WHILE</span><span class="chip-lex">while</span></span><span class="chip"><span class="chip-kind">(</span><span class="chip-lex">(</span></span><span class="chip"><span class="chip-kind">ID</span><span class="chip-lex">n</span></span><span class="chip"><span class="chip-kind"><</span><span class="chip-lex"><</span></span><span class="chip"><span class="chip-kind">INT_LIT</span><span class="chip-lex">3</span></span><span class="chip"><span class="chip-kind">)</span><span class="chip-lex">)</span></span><span class="chip"><span class="chip-kind">{</span><span class="chip-lex">{</span></span><span class="chip"><span class="chip-kind">ID</span><span class="chip-lex">n</span></span><span class="chip"><span class="chip-kind">=</span><span class="chip-lex">=</span></span><span class="chip"><span class="chip-kind">ID</span><span class="chip-lex">n</span></span><span class="chip"><span class="chip-kind">+</span><span class="chip-lex">+</span></span><span class="chip"><span class="chip-kind">INT_LIT</span><span class="chip-lex">1</span></span><span class="chip"><span class="chip-kind">;</span><span class="chip-lex">;</span></span><span class="chip"><span class="chip-kind">}</span><span class="chip-lex">}</span></span><span class="chip"><span class="chip-kind">PRINT</span><span class="chip-lex">print</span></span><span class="chip"><span class="chip-kind">(</span><span class="chip-lex">(</span></span><span class="chip"><span class="chip-kind">ID</span><span class="chip-lex">n</span></span><span class="chip"><span class="chip-kind">)</span><span class="chip-lex">)</span></span><span class="chip"><span class="chip-kind">;</span><span class="chip-lex">;</span></span></div><div class="tabs"><div class="tab active" data-tab="source">Source</div><div class="tab" data-tab="tokens">Tokens</div><div class="tab" data-tab="graphs">Graphs</div><div class="tab" data-tab="ast">AST</div><div class="tab" data-tab="symbols">Symbols</div><div class="tab" data-tab="grammar">FIRST/FOLLOW</div><div class="tab" data-tab="ir">IR</div><div class="tab" data-tab="errors">Errors</div><div class="tab" data-tab="log">Log</div></div><div id="source" class="panel active"><h3 style="margin-bottom:12px;color:#58a6ff">Source Program</h3><p style="font-size:.8rem;color:#6e7d96;margin-bottom:12px">File: <code>user_input.min</code></p><div class="src-wrap"><div class="src-line"><span class="ln">1</span><span class="lc">bool flag;</span></div>
+<div class="src-line"><span class="ln">2</span><span class="lc">int n;</span></div>
+<div class="src-line"><span class="ln">3</span><span class="lc">flag = true;</span></div>
+<div class="src-line"><span class="ln">4</span><span class="lc">n = 0;</span></div>
+<div class="src-line"><span class="ln">5</span><span class="lc">while (n &lt; 3) {</span></div>
+<div class="src-line"><span class="ln">6</span><span class="lc">    n = n + 1;</span></div>
+<div class="src-line"><span class="ln">7</span><span class="lc">}</span></div>
+<div class="src-line"><span class="ln">8</span><span class="lc">print(n);</span></div>
+</div></div><div id="tokens" class="panel"><h3 style="margin-bottom:12px;color:#58a6ff">Lexical Token Stream</h3><table><tr><th>#</th><th>Token Kind</th><th>Lexeme</th><th>Line</th><th>Col</th><th>Value</th></tr><tr><td>1</td><td class="tok-kind">BOOL</td><td class="tok-lex">bool</td><td>1</td><td>1</td><td>&mdash;</td></tr><tr><td>2</td><td class="tok-kind">ID</td><td class="tok-lex">flag</td><td>1</td><td>6</td><td>&mdash;</td></tr><tr><td>3</td><td class="tok-kind">;</td><td class="tok-lex">;</td><td>1</td><td>10</td><td>&mdash;</td></tr><tr><td>4</td><td class="tok-kind">INT</td><td class="tok-lex">int</td><td>2</td><td>1</td><td>&mdash;</td></tr><tr><td>5</td><td class="tok-kind">ID</td><td class="tok-lex">n</td><td>2</td><td>5</td><td>&mdash;</td></tr><tr><td>6</td><td class="tok-kind">;</td><td class="tok-lex">;</td><td>2</td><td>6</td><td>&mdash;</td></tr><tr><td>7</td><td class="tok-kind">ID</td><td class="tok-lex">flag</td><td>3</td><td>1</td><td>&mdash;</td></tr><tr><td>8</td><td class="tok-kind">=</td><td class="tok-lex">=</td><td>3</td><td>6</td><td>&mdash;</td></tr><tr><td>9</td><td class="tok-kind">TRUE</td><td class="tok-lex">true</td><td>3</td><td>8</td><td>&mdash;</td></tr><tr><td>10</td><td class="tok-kind">;</td><td class="tok-lex">;</td><td>3</td><td>12</td><td>&mdash;</td></tr><tr><td>11</td><td class="tok-kind">ID</td><td class="tok-lex">n</td><td>4</td><td>1</td><td>&mdash;</td></tr><tr><td>12</td><td class="tok-kind">=</td><td class="tok-lex">=</td><td>4</td><td>3</td><td>&mdash;</td></tr><tr><td>13</td><td class="tok-kind">INT_LIT</td><td class="tok-lex">0</td><td>4</td><td>5</td><td>0</td></tr><tr><td>14</td><td class="tok-kind">;</td><td class="tok-lex">;</td><td>4</td><td>6</td><td>&mdash;</td></tr><tr><td>15</td><td class="tok-kind">WHILE</td><td class="tok-lex">while</td><td>5</td><td>1</td><td>&mdash;</td></tr><tr><td>16</td><td class="tok-kind">(</td><td class="tok-lex">(</td><td>5</td><td>7</td><td>&mdash;</td></tr><tr><td>17</td><td class="tok-kind">ID</td><td class="tok-lex">n</td><td>5</td><td>8</td><td>&mdash;</td></tr><tr><td>18</td><td class="tok-kind">&lt;</td><td class="tok-lex">&lt;</td><td>5</td><td>10</td><td>&mdash;</td></tr><tr><td>19</td><td class="tok-kind">INT_LIT</td><td class="tok-lex">3</td><td>5</td><td>12</td><td>3</td></tr><tr><td>20</td><td class="tok-kind">)</td><td class="tok-lex">)</td><td>5</td><td>13</td><td>&mdash;</td></tr><tr><td>21</td><td class="tok-kind">{</td><td class="tok-lex">{</td><td>5</td><td>15</td><td>&mdash;</td></tr><tr><td>22</td><td class="tok-kind">ID</td><td class="tok-lex">n</td><td>6</td><td>5</td><td>&mdash;</td></tr><tr><td>23</td><td class="tok-kind">=</td><td class="tok-lex">=</td><td>6</td><td>7</td><td>&mdash;</td></tr><tr><td>24</td><td class="tok-kind">ID</td><td class="tok-lex">n</td><td>6</td><td>9</td><td>&mdash;</td></tr><tr><td>25</td><td class="tok-kind">+</td><td class="tok-lex">+</td><td>6</td><td>11</td><td>&mdash;</td></tr><tr><td>26</td><td class="tok-kind">INT_LIT</td><td class="tok-lex">1</td><td>6</td><td>13</td><td>1</td></tr><tr><td>27</td><td class="tok-kind">;</td><td class="tok-lex">;</td><td>6</td><td>14</td><td>&mdash;</td></tr><tr><td>28</td><td class="tok-kind">}</td><td class="tok-lex">}</td><td>7</td><td>1</td><td>&mdash;</td></tr><tr><td>29</td><td class="tok-kind">PRINT</td><td class="tok-lex">print</td><td>8</td><td>1</td><td>&mdash;</td></tr><tr><td>30</td><td class="tok-kind">(</td><td class="tok-lex">(</td><td>8</td><td>6</td><td>&mdash;</td></tr><tr><td>31</td><td class="tok-kind">ID</td><td class="tok-lex">n</td><td>8</td><td>7</td><td>&mdash;</td></tr><tr><td>32</td><td class="tok-kind">)</td><td class="tok-lex">)</td><td>8</td><td>8</td><td>&mdash;</td></tr><tr><td>33</td><td class="tok-kind">;</td><td class="tok-lex">;</td><td>8</td><td>9</td><td>&mdash;</td></tr></table></div><div id="graphs" class="panel"><h3 style="margin-bottom:12px;color:#58a6ff">Visual Diagrams (Mermaid)</h3><h4 style="color:#8b9cb8;margin:12px 0 8px">AST Flowchart</h4><div class="mermaid-wrap"><div class="mermaid" id="mermaid-ast">flowchart TB
+  n1["Program"]
+  n2["Declarations"]
+  n1 --> n2
+  n3["bool flag"]
+  n2 --> n3
+  n4["int n"]
+  n2 --> n4
+  n5["Statements"]
+  n1 --> n5
+  n6["Assign flag"]
+  n5 --> n6
+  n7["BoolLit true"]
+  n6 --> n7
+  n8["Assign n"]
+  n5 --> n8
+  n9["IntLit 0"]
+  n8 --> n9
+  n10["While"]
+  n5 --> n10
+  n11["Bin lt"]
+  n12["Id n"]
+  n13["IntLit 3"]
+  n11 --> n12
+  n11 --> n13
+  n10 --> n11
+  n14["Block"]
+  n10 --> n14
+  n15["Assign n"]
+  n14 --> n15
+  n16["Bin add"]
+  n17["Id n"]
+  n18["IntLit 1"]
+  n16 --> n17
+  n16 --> n18
+  n15 --> n16
+  n19["Print"]
+  n5 --> n19
+  n20["Id n"]
+  n19 --> n20
+</div></div><h4 style="color:#8b9cb8;margin:16px 0 8px">Control Flow Graph (from IR)</h4><div class="mermaid-wrap"><div class="mermaid" id="mermaid-cfg">flowchart TD
+  B0["t1 = 1"]
+  B0 --> B1
+  B1["flag = t1"]
+  B1 --> B2
+  B2["t2 = 0"]
+  B2 --> B3
+  B3["n = t2"]
+  B3 --> B4
+  B4["L1:"]
+  B5["t4 = n"]
+  B5 --> B6
+  B6["t5 = 3"]
+  B6 --> B7
+  B7["t3 = t4  lt  t5"]
+  B7 --> B8
+  B8["if_false t3 goto L2"]
+  B8 --> B14
+  B8 --> B9
+  B9["t7 = n"]
+  B9 --> B10
+  B10["t8 = 1"]
+  B10 --> B11
+  B11["t6 = t7 + t8"]
+  B11 --> B12
+  B12["n = t6"]
+  B12 --> B13
+  B13["goto L1"]
+  B13 --> B4
+  B14["L2:"]
+  B15["t9 = n"]
+  B15 --> B16
+  B16["print t9"]
+</div></div></div><div id="symbols" class="panel"><h3 style="margin-bottom:12px;color:#58a6ff">Symbol Table</h3><table><tr><th>Name</th><th>Type</th><th>Scope</th><th>Line</th></tr><tr><td class="tok-lex">flag</td><td>bool</td><td>0</td><td>1</td></tr><tr><td class="tok-lex">n</td><td>int</td><td>0</td><td>2</td></tr></table></div><div id="grammar" class="panel"><h3 style="margin-bottom:12px;color:#58a6ff">FIRST &amp; FOLLOW Sets (LL(1))</h3><pre class="grammar-pre">=== FIRST sets (LL(1) grammar) ===
+
+Program : { ID, bool, if, int, print, while, {, ε }
+DeclList : { bool, int, ε }
+Decl : { bool, int }
+Type : { bool, int }
+IdList : { ID }
+IdList' : { ,, ε }
+StmtList : { ID, if, print, while, {, ε }
+Stmt : { ID, if, print, while, { }
+ElsePart : { else, ε }
+Block : { { }
+Expr : { !, (, -, ID, INT_LIT, false, true }
+Lor : { !, (, -, ID, INT_LIT, false, true }
+Lor' : { ||, ε }
+Land : { !, (, -, ID, INT_LIT, false, true }
+Land' : { &&, ε }
+Rel : { !, (, -, ID, INT_LIT, false, true }
+Rel' : { !=, <, <=, ==, >, >=, ε }
+Add : { !, (, -, ID, INT_LIT, false, true }
+Add' : { +, -, ε }
+Mul : { !, (, -, ID, INT_LIT, false, true }
+Mul' : { *, /, ε }
+Unary : { !, (, -, ID, INT_LIT, false, true }
+Primary : { (, ID, INT_LIT, false, true }
+
+=== FOLLOW sets ===
+
+Program : { $ }
+DeclList : { $, ID, if, print, while, { }
+Decl : { $, ID, if, print, while, { }
+Type : { ID }
+IdList : { ; }
+IdList' : { ; }
+StmtList : { $, } }
+Stmt : { $, } }
+ElsePart : { $, ID, if, print, while, {, } }
+Block : { $, } }
+Expr : { ), ; }
+Lor : { ), ; }
+Lor' : { ), ; }
+Land : { ), ; }
+Land' : { ), ; }
+Rel : { ), ; }
+Rel' : { ), ; }
+Add : { ), ; }
+Add' : { ), ; }
+Mul : { ), ; }
+Mul' : { ), ; }
+Unary : { ), ; }
+Primary : { ), ; }
+</pre></div><div id="ast" class="panel"><h3 style="margin-bottom:12px;color:#58a6ff">Abstract Syntax Tree</h3><ul class="ast-tree"><li class="ast-node"><div class="ast-label root">Program</div><ul class="ast-children"><li class="ast-node"><div class="ast-label">Decls</div><ul><li class="ast-node"><div class="ast-label decl">bool <span class="ast-val">flag</span></div></li><li class="ast-node"><div class="ast-label decl">int <span class="ast-val">n</span></div></li></ul></li><li class="ast-node"><div class="ast-label">Stmts</div><ul><li class="ast-node"><div class="ast-label stmt">Assign <span class="ast-val">flag</span><ul class="ast-children"><li class="ast-node"><div class="ast-label expr">BoolLit <span class="ast-val">true</span></div></li></ul></div></li><li class="ast-node"><div class="ast-label stmt">Assign <span class="ast-val">n</span><ul class="ast-children"><li class="ast-node"><div class="ast-label expr">IntLit <span class="ast-val">0</span></div></li></ul></div></li><li class="ast-node"><div class="ast-label stmt">While<ul class="ast-children"><li class="ast-node"><div class="ast-label expr">Bin <span class="ast-val"><</span><ul class="ast-children"><li class="ast-node"><div class="ast-label expr">Id <span class="ast-val">n</span> <span class="type-tag">int</span></div></li><li class="ast-node"><div class="ast-label expr">IntLit <span class="ast-val">3</span></div></li></ul></div></li><li class="ast-node"><div class="ast-label stmt">Block<ul class="ast-children"><li class="ast-node"><div class="ast-label stmt">Assign <span class="ast-val">n</span><ul class="ast-children"><li class="ast-node"><div class="ast-label expr">Bin <span class="ast-val">+</span><ul class="ast-children"><li class="ast-node"><div class="ast-label expr">Id <span class="ast-val">n</span> <span class="type-tag">int</span></div></li><li class="ast-node"><div class="ast-label expr">IntLit <span class="ast-val">1</span></div></li></ul></div></li></ul></div></li></ul></div></li></ul></div></li><li class="ast-node"><div class="ast-label stmt">Print<ul class="ast-children"><li class="ast-node"><div class="ast-label expr">Id <span class="ast-val">n</span> <span class="type-tag">int</span></div></li></ul></div></li></ul></li></ul></li></ul></div><div id="ir" class="panel"><h3 style="margin-bottom:12px;color:#58a6ff">Three-Address Intermediate Code</h3><pre class="ir">t1 = 1
+flag = t1
+t2 = 0
+n = t2
+L1:
+t4 = n
+t5 = 3
+t3 = t4 &lt; t5
+if_false t3 goto L2
+t7 = n
+t8 = 1
+t6 = t7 + t8
+n = t6
+goto L1
+L2:
+t9 = n
+print t9
+</pre></div><div id="errors" class="panel"><h3 style="margin-bottom:12px;color:#f85149">Error Diagnostics</h3><p style="color:#3fb950">No errors detected.</p></div><div id="log" class="panel"><h3 style="margin-bottom:12px;color:#58a6ff">Processing Log</h3><div class="derivation">[Lexer] Scanning source with DFA / regex rules<br>[Lexer] Keywords resolved via reserved-word table<br>[Parser] LL(1) predictive descent using FIRST/FOLLOW<br>[Parser] Productions: program -&gt; decl_list stmt_list<br>[Semantic] Symbol table built with scoped hash maps<br>[Semantic] Type rules enforced on expressions<br>[IR] Emitted three-address code with temporaries<br></div><div class="log" style="margin-top:16px"><div><span class="ok">[success]</span> Lexical Analysis — 0.24 ms — 33 tokens generated</div><div><span class="ok">[success]</span> Syntax Analysis — 0.20 ms — AST constructed successfully</div><div><span class="ok">[success]</span> Semantic Analysis — 0.09 ms — All types resolved — no semantic violations</div><div><span class="ok">[success]</span> IR Generation — 0.86 ms — 17 intermediate instructions emitted</div><div><span class="ok">[success]</span> Compilation Complete — 1.39 ms — Ready for optimization / code generation phase</div></div></div><div class="footer">Mini Compiler — Compiler Construction Project | Lexer &bull; Parser &bull; AST &bull; Semantic Analysis &bull; IR</div></div><script>mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'loose'});async function renderMermaid(){if(typeof mermaid==='undefined')return;try{await mermaid.run({nodes:document.querySelectorAll('#graphs .mermaid')});}catch(e){console.error(e);}}document.querySelectorAll('.tab').forEach(t=>{t.addEventListener('click',async()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.getElementById(t.dataset.tab).classList.add('active');if(t.dataset.tab==='graphs')setTimeout(renderMermaid,50);});});</script></body></html>
